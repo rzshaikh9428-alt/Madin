@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tour Kharcha Tracker</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --red: #b91c1c;
+      --amber: #d97706;
+      --wa: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #fff;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-bottom: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-save-site {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save-site:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-mode {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-mode:hover {
+      background: #1e293b;
+    }
+
+    .view-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+
+    .save-status {
+      font-size: 0.78rem;
+      margin-top: 8px;
+      opacity: 0.92;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      flex: 1 1 160px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-cancel {
+      background: #64748b;
+      width: 100%;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .btn-cancel:hover {
+      background: #475569;
+    }
+
+    .btn-edit {
+      background: var(--amber);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-edit:hover {
+      background: #b45309;
+    }
+
+    .btn-del {
+      background: var(--red);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-del:hover {
+      background: #991b1b;
+    }
+
+    .btn-wa {
+      background: var(--wa);
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .btn-wa:hover {
+      background: #15803d;
+    }
+
+    .btn-reset {
+      background: #475569;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-reset:hover {
+      background: #334155;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      background: #dbeafe;
+      color: var(--primary-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag button {
+      background: transparent;
+      color: var(--red);
+      padding: 0 2px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .split-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .split-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .split-toggle {
+      background: transparent;
+      color: var(--primary);
+      padding: 2px 6px;
+      font-size: 0.8rem;
+      text-decoration: underline;
+    }
+
+    .split-toggle:hover {
+      background: #e0e7ff;
+    }
+
+    .split-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .split-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .split-chip input {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    td.num, th.num {
+      text-align: right;
+    }
+
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+
+    .sub-heading {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 10px 0 8px;
+    }
+
+    .settle-box {
+      background: #f0fdf4;
+      border-left: 4px solid var(--green);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.94rem;
+    }
+
+    .exp-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exp-item:last-child {
+      border-bottom: none;
+    }
+
+    .exp-meta strong {
+      display: block;
+      font-size: 0.96rem;
+    }
+
+    .exp-meta small {
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+      font-size: 0.8rem;
+    }
+
+    .exp-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 0;
+    }
+
+    body.view-only .owner-only {
+      display: none !important;
+    }
+
+    body.view-only .view-banner {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tour Kharcha Tracker</h1>
+    <p>Friends sathe tour na kharcha no saral hishab</p>
+    <div class="header-actions">
+      <button type="button" class="btn-save-site btn-mode" id="toggleModeBtn">👁️ View-Only Mode</button>
+      <button type="button" class="btn-save-site owner-only" id="manualSaveBtn">💾 Save Data</button>
+      <button type="button" class="btn-save-site owner-only" id="exportBackupBtn">⬇️ Download Backup</button>
+      <button type="button" class="btn-save-site owner-only" id="importBackupBtn">⬆️ Restore Backup</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+    </div>
+    <div class="save-status" id="saveStatus">Auto-save chalu che • App exit thaya pachhi pan data save raheshe</div>
+  </header>
+
+  <div class="view-banner" id="viewBanner">
+    👁️ View-Only Mode chalu che — Aa screen par khali kharcha ane hishab joi shakay che, edit nahi thay.
+  </div>
+
+  <section class="card owner-only" id="friendsCard">
+    <h2>1. Friends Add Karo</h2>
+    <div class="row">
+      <input type="text" id="friendInput" placeholder="Friend nu naam lakho (e.g. Aman)" />
+      <button type="button" id="addFriendBtn">Add</button>
+    </div>
+    <div class="tags" id="friendTags"></div>
+  </section>
+
+  <section class="card owner-only" id="expenseFormCard">
+    <h2 id="formHeading">2. Navo Kharcho Lakho</h2>
+    <div class="row">
+      <input type="text" id="descInput" placeholder="Vigat (e.g. Petrol, Dinner, Hotel)" />
+    </div>
+    <div class="row">
+      <input type="number" id="amountInput" placeholder="Rakam (₹)" min="1" step="0.01" />
+      <select id="payerSelect">
+        <option value="">Kone paisa aapya?</option>
+      </select>
+    </div>
+
+    <div class="split-box">
+      <div class="split-header">
+        <span>Kona vache kharcho divide karvo? (Split)</span>
+        <button type="button" class="split-toggle" id="toggleAllSplitBtn">All / None</button>
+      </div>
+      <div class="split-list" id="splitCheckboxes">
+        <span class="empty" style="padding:2px 0;">Pehla friends add karo.</span>
+      </div>
+    </div>
+
+    <button type="button" class="btn-full" id="addExpenseBtn">Kharcho Save Karo</button>
+    <button type="button" class="btn-cancel" id="cancelEditBtn">Edit Cancel Karo</button>
+  </section>
+
+  <section class="card">
+    <h2>3. Final Hishab</h2>
+    <div class="summary">
+      <span>Total Kharcho: <span id="totalText">₹0.00</span></span>
+      <span>Avg / Person: <span id="perHeadText">₹0.00</span></span>
+    </div>
+
+    <div id="individualSummaryBox"></div>
+    <div id="settlementBox"></div>
+
+    <button type="button" class="btn-wa" id="shareWaBtn">WhatsApp Par Hishab Share Karo</button>
+  </section>
+
+  <section class="card">
+    <h2>4. Kharcha Ni Yaadi</h2>
+    <div id="expenseBox"></div>
+    <button type="button" class="btn-reset owner-only" id="resetBtn">Badho Data Clear Karo</button>
+  </section>
+
+  <script>
+    (() => {
+      const TOUR_STORAGE_KEY = "tour_tracker_v4";
+      const VIEW_MODE_KEY = "tour_tracker_view_only_v4";
+
+      let state = loadState();
+      let isViewOnly = localStorage.getItem(VIEW_MODE_KEY) === "true";
+      let editingId = null;
+      let lastSummaryText = "";
+      let knownFriends = new Set(state.friends);
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(TOUR_STORAGE_KEY);
+          if (!raw) return { friends: [], expenses: [] };
+          const parsed = JSON.parse(raw);
+          const friends = Array.isArray(parsed.friends) ? [...new Set(parsed.friends)] : [];
+          const expenses = Array.isArray(parsed.expenses)
+            ? parsed.expenses.map((e) => ({
+                ...e,
+                splitAmong: Array.isArray(e.splitAmong) && e.splitAmong.length ? e.splitAmong : [...friends],
+                date: e.date || "Saved earlier"
+              }))
+            : [];
+          return { friends, expenses };
+        } catch {
+          return { friends: [], expenses: [] };
+        }
+      }
+
+      function persistOnly() {
+        try {
+          localStorage.setItem(TOUR_STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(VIEW_MODE_KEY, String(isViewOnly));
+        } catch {}
+      }
+
+      function saveState(showFeedback = false) {
+        try {
+          persistOnly();
+          const statusEl = document.getElementById("saveStatus");
+          const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          statusEl.textContent = showFeedback
+            ? `✅ Data safaltapurvak save thai gayo! (${now})`
+            : `Auto-saved at ${now} • App exit thaya pachhi pan data save raheshe`;
+        } catch {
+          alert("Browser storage full che athva private mode chalu che.");
+        }
+        render();
+      }
+
+      // Save reliably on app exit, tab switch, or page hide (especially on mobile)
+      window.addEventListener("beforeunload", persistOnly);
+      window.addEventListener("pagehide", persistOnly);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") persistOnly();
+      });
+
+      function applyViewModeUI() {
+        document.body.classList.toggle("view-only", isViewOnly);
+        const modeBtn = document.getElementById("toggleModeBtn");
+        modeBtn.textContent = isViewOnly ? "🔓 Edit Mode On Karo" : "👁️ View-Only Mode";
+        if (isViewOnly && editingId) {
+          cancelEdit();
+        }
+      }
+
+      function toggleViewMode() {
+        isViewOnly = !isViewOnly;
+        persistOnly();
+        applyViewModeUI();
+        render();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatDateNow() {
+        const d = new Date();
+        return (
+          d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) +
+          ", " +
+          d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        );
+      }
+
+      function addFriend() {
+        if (isViewOnly) return;
+        const input = document.getElementById("friendInput");
+        const name = input.value.trim();
+        if (!name) return alert("Kripya friend nu naam lakho.");
+        if (state.friends.some((f) => f.toLowerCase() === name.toLowerCase())) {
+          return alert("Aa naam pehla thi add thayelu che.");
+        }
+        state.friends.push(name);
+        input.value = "";
+        saveState();
+      }
+
+      function removeFriend(name) {
+        if (isViewOnly) return;
+        const usedAsPayer = state.expenses.some((e) => e.payer === name);
+        const usedInSplit = state.expenses.some((e) => (e.splitAmong || []).includes(name));
+        if (usedAsPayer || usedInSplit) {
+          return alert("Aa friend na kharcha list ma shamel che. Pehla te kharcha edit ke delete karo.");
+        }
+        state.friends = state.friends.filter((f) => f !== name);
+        knownFriends.delete(name);
+        saveState();
+      }
+
+      function getSelectedSplits() {
+        return Array.from(document.querySelectorAll('input[name="splitFriend"]:checked')).map(
+          (cb) => cb.value
+        );
+      }
+
+      function saveExpense() {
+        if (isViewOnly) return;
+        const descEl = document.getElementById("descInput");
+        const amtEl = document.getElementById("amountInput");
+        const payerEl = document.getElementById("payerSelect");
+
+        const desc = descEl.value.trim();
+        const amount = parseFloat(amtEl.value);
+        const payer = payerEl.value;
+        const splitAmong = getSelectedSplits();
+
+        if (!desc) return alert("Kharcha ni vigat lakho.");
+        if (Number.isNaN(amount) || amount <= 0) return alert("Sachi rakam lakho.");
+        if (!payer) return alert("Kone paisa aapya te select karo.");
+        if (splitAmong.length === 0) return alert("Ochha ma ochha 1 friend select karo jena vache kharcho divide thashe.");
+
+        if (editingId) {
+          const idx = state.expenses.findIndex((e) => e.id === editingId);
+          if (idx !== -1) {
+            state.expenses[idx] = {
+              ...state.expenses[idx],
+              desc,
+              amount,
+              payer,
+              splitAmong,
+              date: state.expenses[idx].date.includes("(Edited)")
+                ? state.expenses[idx].date
+                : state.expenses[idx].date + " (Edited)"
+            };
+          }
+          cancelEdit();
+        } else {
+          const lastExp = state.expenses[state.expenses.length - 1];
+          if (
+            lastExp &&
+            lastExp.desc.toLowerCase() === desc.toLowerCase() &&
+            lastExp.amount === amount &&
+            lastExp.payer === payer
+          ) {
+            return alert("Aa j kharcho haju haju add thayo che!");
+          }
+
+          state.expenses.push({
+            id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            desc,
+            amount,
+            payer,
+            splitAmong,
+            date: formatDateNow()
+          });
+          descEl.value = "";
+          amtEl.value = "";
+        }
+
+        saveState();
+      }
+
+      function startEditExpense(id) {
+        if (isViewOnly) return;
+        const exp = state.expenses.find((e) => e.id === id);
+        if (!exp) return;
+
+        editingId = id;
+        document.getElementById("formHeading").textContent = "2. Kharcho Edit Karo";
+        document.getElementById("descInput").value = exp.desc;
+        document.getElementById("amountInput").value = exp.amount;
+        document.getElementById("payerSelect").value = exp.payer;
+        document.getElementById("addExpenseBtn").textContent = "Update Karo";
+        document.getElementById("cancelEditBtn").style.display = "block";
+
+        document.querySelectorAll('input[name="splitFriend"]').forEach((cb) => {
+          cb.checked = exp.splitAmong.includes(cb.value);
+        });
+
+        document.getElementById("descInput").focus();
+      }
+
+      function cancelEdit() {
+        editingId = null;
+        document.getElementById("formHeading").textContent = "2. Navo Kharcho Lakho";
+        document.getElementById("descInput").value = "";
+        document.getElementById("amountInput").value = "";
+        document.getElementById("payerSelect").value = "";
+        document.getElementById("addExpenseBtn").textContent = "Kharcho Save Karo";
+        document.getElementById("cancelEditBtn").style.display = "none";
+
+        document.querySelectorAll('input[name="splitFriend"]').forEach((cb) => {
+          cb.checked = true;
+        });
+      }
+
+      function deleteExpense(id) {
+        if (isViewOnly) return;
+        if (editingId === id) cancelEdit();
+        state.expenses = state.expenses.filter((e) => e.id !== id);
+        saveState();
+      }
+
+      function resetAll() {
+        if (isViewOnly) return;
+        if (!confirm("Shu tamare badho kharcho ane friends ni list clear karvi che?")) return;
+        cancelEdit();
+        knownFriends.clear();
+        state = { friends: [], expenses: [] };
+        saveState();
+      }
+
+      function exportBackup() {
+        if (isViewOnly) return;
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tour-kharcha-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function importBackup(file) {
+        if (isViewOnly || !file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed.friends) || !Array.isArray(parsed.expenses)) {
+              return alert("Invalid backup file.");
+            }
+            state = { friends: [...new Set(parsed.friends)], expenses: parsed.expenses };
+            knownFriends = new Set(state.friends);
+            cancelEdit();
+            saveState(true);
+          } catch {
+            alert("File read karva ma error aavi.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function render() {
+        applyViewModeUI();
+
+        const tagsEl = document.getElementById("friendTags");
+        const payerEl = document.getElementById("payerSelect");
+        const splitEl = document.getElementById("splitCheckboxes");
+        const expenseEl = document.getElementById("expenseBox");
+        const indSummaryEl = document.getElementById("individualSummaryBox");
+        const settleEl = document.getElementById("settlementBox");
+        const totalEl = document.getElementById("totalText");
+        const perHeadEl = document.
