@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tour Kharcha Tracker</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg2: #111a2e;
+    --card: #162038;
+    --line: #25314d;
+    --text: #e8eefc;
+    --muted: #8c9bb8;
+    --accent: #2dd4bf;
+    --accent2: #fbbf24;
+    --danger: #fb7185;
+    --good: #4ade80;
+    --wa: #22c55e;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: radial-gradient(1200px 600px at 50% -200px, #17304a 0%, var(--bg) 60%) fixed;
+    color: var(--text);
+    padding: 16px 14px 40px;
+    max-width: 680px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    padding: 22px 18px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #0f766e 0%, #134e4a 55%, #1e293b 100%);
+    border: 1px solid #1f6f68;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: "🧭";
+    position: absolute; right: 14px; top: 8px;
+    font-size: 3.4rem; opacity: .15;
+  }
+  header h1 { font-size: 1.5rem; letter-spacing: .3px; }
+  header h1 span { color: var(--accent2); }
+  header p { color: #b6e6df; font-size: .88rem; margin: 4px 0 14px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip-btn {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.22);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .chip-btn:hover { background: rgba(255,255,255,.2); }
+  .chip-btn.mode { background: var(--accent2); color: #1c1400; border-color: var(--accent2); }
+  .chip-btn.mode:hover { background: #fcd34d; }
+  .save-status { font-size: .74rem; color: #9fd8d0; margin-top: 10px; }
+
+  .view-banner {
+    display: none;
+    background: rgba(251,191,36,.12);
+    color: var(--accent2);
+    border: 1px dashed var(--accent2);
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-size: .86rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  }
+  h2 {
+    font-size: 1rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .num {
+    width: 26px; height: 26px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #042f2a; font-size: .85rem; font-weight: 800;
+  }
+
+  /* Form controls */
+  .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  input[type="text"], input[type="number"], select {
+    flex: 1 1 150px;
+    padding: 12px 14px;
+    background: var(--bg2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: .95rem;
+  }
+  input::placeholder { color: #5f6f8f; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,212,191,.2); }
+  select option { background: var(--bg2); color: var(--text); }
+
+  button { font-family: inherit; }
+  .btn {
+    background: var(--accent);
+    color: #042f2a;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: .92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .08s, filter .15s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(.98); }
+  .btn-full { width: 100%; }
+  .btn-cancel { background: #334155; color: var(--text); width: 100%; margin-top: 8px; display: none; }
+  .btn-wa { background: var(--wa); color: #05260f; width: 100%; margin-top: 14px; }
+  .btn-reset { background: transparent; color: var(--danger); border: 1px solid var(--danger); width: 100%; margin-top: 12px; }
+  .btn-mini { padding: 6px 10px; font-size: .78rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+  .btn-edit { background: rgba(251,191,36,.18); color: var(--accent2); }
+  .btn-del { background: rgba(251,113,133,.18); color: var(--danger); }
+
+  /* Friends */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    padding: 5px 6px 5px 6px;
+    border-radius: 999px;
+    font-size: .88rem;
+    font-weight: 600;
+  }
+  .avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--accent), #38bdf8);
+    color: #042f2a; font-size: .75rem; font-weight: 800;
+  }
+  .tag button { background: transparent; color: var(--danger); border: none; font-size: 1.05rem; padding: 0 6px 0 2px; cursor: pointer; line-height: 1; }
+
+  /* Split */
+  .split-box { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .split-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: .84rem; color: var(--muted); font-weight: 600; }
+  .split-toggle { background: transparent; border: none; color: var(--accent); font-size: .8rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+  .split-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .split-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 10px;
+    font-size: .86rem; cursor: pointer; user-select: none;
+  }
+  .split-chip input { accent-color: var(--accent); cursor: pointer; }
+
+  /* Summary */
+  .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .stat small { color: var(--muted); font-size: .76rem; display: block; margin-bottom: 4px; }
+  .stat b { font-size: 1.25rem; color: var(--accent2); }
+
+  .sub-heading { font-size: .82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin: 12px 0 8px; }
+  .table-wrap { overflow-x: auto; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; }
+  td.n, th.n { text-align: right; }
+  .pos { color: var(--good); font-weight: 700; }
+  .neg { color: var(--danger); font-weight: 700; }
+
+  .settle {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(74,222,128,.08);
+    border: 1px solid rgba(74,222,128,.3);
+    border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 8px; font-size: .93rem;
+  }
+  .settle .amt { color: var(--good); font-weight: 800; white-space: nowrap; }
+
+  /* Expense list */
+  .exp-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .exp-item:last-of-type { border-bottom: none; }
+  .exp-meta strong { display: block; font-size: .96rem; }
+  .exp-meta small { color: var(--muted); display: block; margin-top: 2px; font-size: .78rem; }
+  .exp-right { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .exp-amt { font-weight: 800; color: var(--accent2); margin-right: 4px; }
+
+  .empty { text-align: center; color: var(--muted); font-size: .88rem; padding: 12px 0; }
+
+  body.view-only .owner-only { display: none !important; }
+  body.view-only .view-banner { display: block; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Tour <span>Kharcha</span> Tracker</h1>
+    <p>Friends sathe tour na kharcha no saral hishab</p>
+    <div class="header-actions">
+      <button type="button" class="chip-btn mode" id="toggleModeBtn">👁️ View-Only Mode</button>
+      <button type="button" class="chip-btn owner-only" id="manualSaveBtn">💾 Save</button>
+      <button type="button" class="chip-btn owner-only" id="exportBackupBtn">⬇️ Backup</button>
+      <button type="button" class="chip-btn owner-only" id="importBackupBtn">⬆️ Restore</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+    </div>
+    <div class="save-status" id="saveStatus">Auto-save chalu che • App band thaya pachhi pan data save raheshe</div>
+  </header>
+
+  <div class="view-banner">👁️ View-Only Mode chalu che — khali kharcha ane hishab joi shakay che.</div>
+
+  <section class="card owner-only">
+    <h2><span class="num">1</span> Friends Add Karo</h2>
+    <div class="row">
+      <input type="text" id="friendInput" placeholder="Friend nu naam (e.g. Aman)" />
+      <button type="button" class="btn" id="addFriendBtn">Add</button>
+    </div>
+    <div class="tags" id="friendTags"></div>
+  </section>
+
+  <section class="card owner-only">
+    <h2><span class="num">2</span> <span id="formHeading">Navo Kharcho Lakho</span></h2>
+    <div class="row">
+      <input type="text" id="descInput" placeholder="Vigat (e.g. Petrol, Dinner, Hotel)" />
+    </div>
+    <div class="row">
+      <input type="number" id="amountInput" placeholder="Rakam (₹)" min="1" step="0.01" inputmode="decimal" />
+      <select id="payerSelect"><option value="">Kone paisa aapya?</option></select>
+    </div>
+    <div class="split-box">
+      <div class="split-header">
+        <span>Kona vache divide karvo? (Split)</span>
+        <button type="button" class="split-toggle" id="toggleAllSplitBtn">All / None</button>
+      </div>
+      <div class="split-list" id="splitCheckboxes">
+        <span class="empty" style="padding:2px 0;">Pehla friends add karo.</span>
+      </div>
+    </div>
+    <button type="button" class="btn btn-full" id="addExpenseBtn">Kharcho Save Karo</button>
+    <button type="button" class="btn btn-cancel" id="cancelEditBtn">Edit Cancel Karo</button>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span> Final Hishab</h2>
+    <div class="totals">
+      <div class="stat"><small>Total Kharcho</small><b id="totalText">₹0.00</b></div>
+      <div class="stat"><small>Avg / Person</small><b id="perHeadText">₹0.00</b></div>
+    </div>
+    <div id="individualSummaryBox"></div>
+    <div id="settlementBox"></div>
+    <button type="button" class="btn btn-wa" id="shareWaBtn">📲 WhatsApp Par Hishab Share Karo</button>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span> Kharcha Ni Yaadi</h2>
+    <div id="expenseBox"></div>
+    <button type="button" class="btn btn-reset owner-only" id="resetBtn">Badho Data Clear Karo</button>
+  </section>
+
+<script>
+(() => {
+  const STORAGE_KEY = "tour_tracker_v4";
+  const MODE_KEY = "tour_tracker_view_only_v4";
+  const $ = (id) => document.getElementById(id);
+
+  function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+  function loadState() {
+    try {
+      const raw = safeGet(STORAGE_KEY);
+      if (!raw) return { friends: [], expenses: [] };
+      const p = JSON.parse(raw);
+      const friends = Array.isArray(p.friends) ? [...new Set(p.friends)] : [];
+      const expenses = Array.isArray(p.expenses)
+        ? p.expenses.map((e) => ({
+            ...e,
+            splitAmong: Array.isArray(e.splitAmong) && e.splitAmong.length ? e.splitAmong : [...friends],
+            date: e.date || "Saved earlier"
+          }))
+        : [];
+      return { friends, expenses };
+    } catch { return { friends: [], expenses: [] }; }
+  }
+
+  let state = loadState();
+  let isViewOnly = safeGet(MODE_KEY) === "true";
+  let editingId = null;
+  let lastSummaryText = "";
+  let knownFriends = new Set(state.friends);
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(MODE_KEY, String(isViewOnly));
+      return true;
+    } catch { return false; }
+  }
+
+  function saveState(feedback = false) {
+    const ok = persist();
+    const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    $("saveStatus").textContent = !ok
+      ? "⚠️ Save na thayu — browser storage band che"
+      : feedback ? `✅ Data save thai gayo! (${t})` : `Auto-saved at ${t}`;
+    render();
+  }
+
+  window.addEventListener("beforeunload", persist);
+  window.addEventListener("pagehide", persist);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") persist(); });
+
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fmt = (n) => "₹" + (Math.round(n * 100) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const initial = (n) => esc((n.trim()[0] || "?").toUpperCase());
+
+  function nowLabel() {
+    const d = new Date();
+    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + ", " +
+           d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  /* ---------- View mode ---------- */
+  function applyViewMode() {
+    document.body.classList.toggle("view-only", isViewOnly);
+    $("toggleModeBtn").textContent = isViewOnly ? "🔓 Edit Mode On Karo" : "👁️ View-Only Mode";
+    if (isViewOnly && editingId) cancelEdit();
+  }
+  function toggleViewMode() { isViewOnly = !isViewOnly; persist(); applyViewMode(); render(); }
+
+  /* ---------- Friends ---------- */
+  function addFriend() {
+    if (isViewOnly) return;
+    const name = $("friendInput").value.trim();
+    if (!name) return alert("Kripya friend nu naam lakho.");
+    if (state.friends.some((f) => f.toLowerCase() === name.toLowerCase())) return alert("Aa naam pehla thi add thayelu che.");
+    state.friends.push(name);
+    $("friendInput").value = "";
+    saveState();
+  }
+  function removeFriend(name) {
+    if (isViewOnly) return;
+    const used = state.expenses.some((e) => e.payer === name || (e.splitAmong || []).includes(name));
+    if (used) return alert("Aa friend na kharcha list ma shamel che. Pehla te kharcha edit ke delete karo.");
+    state.friends = state.friends.filter((f) => f !== name);
+    knownFriends.delete(name);
+    saveState();
+  }
+  const getSelectedSplits = () =>
+    Array.from(document.querySelectorAll('input[name="splitFriend"]:checked')).map((c) => c.value);
+
+  /* ---------- Expenses ---------- */
+  function saveExpense() {
+    if (isViewOnly) return;
+    const desc = $("descInput").value.trim();
+    const amount = parseFloat($("amountInput").value);
+    const payer = $("payerSelect").value;
+    const splitAmong = getSelectedSplits();
+
+    if (!desc) return alert("Kharcha ni vigat lakho.");
+    if (Number.isNaN(amount) || amount <= 0) return alert("Sachi rakam lakho.");
+    if (!payer) return alert("Kone paisa aapya te select karo.");
+    if (!splitAmong.length) return alert("Ochha ma ochha 1 friend select karo.");
+
+    if (editingId) {
+      const i = state.expenses.findIndex((e) => e.id === editingId);
+      if (i !== -1) {
+        const old = state.expenses[i];
+        state.expenses[i] = { ...old, desc, amount, payer, splitAmong,
+          date: old.date.includes("(Edited)") ? old.date : old.date + " (Edited)" };
+      }
+      cancelEdit();
+    } else {
+      const last = state.expenses[state.expenses.length - 1];
+      if (last && last.desc.toLowerCase() === desc.toLowerCase() && last.amount === amount && last.payer === payer) {
+        if (!confirm("Aa j kharcho haju haju add thayo che. Fari add karvo che?")) return;
+      }
+      state.expenses.push({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        desc, amount, payer, splitAmong, date: nowLabel()
+      });
+      $("descInput").value = "";
+      $("amountInput").value = "";
+    }
+    saveState();
+  }
+
+  function startEdit(id) {
+    if (isViewOnly) return;
+    const e = state.expenses.find((x) => x.id === id);
+    if (!e) return;
+    editingId = id;
+    $("formHeading").textContent = "Kharcho Edit Karo";
+    $("descInput").value = e.desc;
+    $("amountInput").value = e.amount;
+    $("payerSelect").value = e.payer;
+    $("addExpenseBtn").textContent = "Update Karo";
+    $("cancelEditBtn").style.display = "block";
+    document.querySelectorAll('input[name="splitFriend"]').forEach((cb) => { cb.checked = e.splitAmong.includes(cb.value); });
+    $("descInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("descInput").focus();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    $("formHeading").textContent = "Navo Kharcho Lakho";
+    $("descInput").value = "";
+    $("amountInput").value = "";
+    $("payerSelect").value = "";
+    $("addExpenseBtn").textContent = "Kharcho Save Karo";
+    $("cancelEditBtn").style.display = "none";
+    document.querySelectorAll('input[name="splitFriend"]').forEach((cb) => { cb.checked = true; });
+  }
+
+  function deleteExpense(id) {
+    if (isViewOnly) return;
+    if (editingId === id) cancelEdit();
+    state.expenses = state.expenses.filter((e) => e.id !== id);
+    saveState();
+  }
+
+  function resetAll() {
+    if (isViewOnly) return;
+    if (!confirm("Badho kharcho ane friends ni list clear karvi che?")) return;
+    cancelEdit();
+    knownFriends = new Set();
+    state = { friends: [], expenses: [] };
+    saveState();
+  }
+
+  /* ---------- Backup ---------- */
+  function exportBackup() {
+    if (isViewOnly) return;
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tour-kharcha-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function importBackup(file) {
+    if (isViewOnly || !file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (!Array.isArray(p.friends) || !Array.isArray(p.expenses)) return alert("Invalid backup file.");
+        const friends = [...new Set(p.friends)];
+        state = {
+          friends,
+          expenses: p.expenses.map((x) => ({
+            ...x,
+            splitAmong: Array.isArray(x.splitAmong) && x.splitAmong.length ? x.splitAmong : [...friends],
+            date: x.date || "Restored"
+          }))
+        };
+        knownFriends = new Set();
+        cancelEdit();
+        saveState(true);
+      } catch { alert("Backup file vanchi shakaya nahi."); }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------- Calculations ---------- */
+  function computeBalances() {
+    const stats = {};
+    state.friends.forEach((f) => (stats[f] = { paid: 0, share: 0 }));
+    let total = 0;
+    state.expenses.forEach((e) => {
+      total += e.amount;
+      if (stats[e.payer]) stats[e.payer].paid += e.amount;
+      const people = (e.splitAmong || []).filter((p) => stats[p]);
+      if (!people.length) return;
+      const each = e.amount / people.length;
+      people.forEach((p) => (stats[p].share += each));
+    });
+    return { stats, total };
+  }
+
+  function computeSettlements(stats) {
+    const debtors = [], creditors = [];
+    Object.entries(stats).forEach(([name, s]) => {
+      const net = round2(s.paid - s.share);
+      if (net < -0.01) debtors.push({ name, amt: -net });
+      else if (net > 0.01) creditors.push({ name, amt: net });
+    });
+    debtors.sort((a, b) => b.amt - a.amt);
+    creditors.sort((a, b) => b.amt - a.amt);
+    const out = [];
+    let i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const pay = Math.min(debtors[i].amt, creditors[j].amt);
+      out.push({ from: debtors[i].name, to: creditors[j].name, amt: pay });
+      debtors[i].amt -= pay;
+      creditors[j].amt -= pay;
+      if (debtors[i].amt < 0.01) i++;
+      if (creditors[j].amt < 0.01) j++;
+    }
+    return out;
+  }
+
+  /* ---------- Render ---------- */
+  function renderFriends() {
+    $("friendTags").innerHTML = state.friends.length
+      ? state.friends.map((f) =>
+          `<span class="tag"><span class="avatar">${initial(f)}</span>${esc(f)}<button type="button" data-remove="${esc(f)}" title="Remove">×</button></span>`
+        ).join("")
+      : '<span class="empty" style="padding:0">Haju koi friend add nathi karyo.</span>';
+
+    const payerEl = $("payerSelect");
+    const prevPayer = payerEl.value;
+    payerEl.innerHTML = '<option value="">Kone paisa aapya?</option>' +
+      state.friends.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+    if (state.friends.includes(prevPayer)) payerEl.value = prevPayer;
+
+    const splitEl = $("splitCheckboxes");
+    const hadBoxes = splitEl.querySelector("input") !== null;
+    const prev = new Set(getSelectedSplits());
+    if (!state.friends.length) {
+      splitEl.innerHTML = '<span class="empty" style="padding:2px 0;">Pehla friends add karo.</span>';
+    } else {
+      splitEl.innerHTML = state.friends.map((f) => {
+        const checked = !hadBoxes || prev.has(f) || !knownFriends.has(f);
+        return `<label class="split-chip"><input type="checkbox" name="splitFriend" value="${esc(f)}" ${checked ? "checked" : ""} />${esc(f)}</label>`;
+      }).join("");
+    }
+    state.friends.forEach((f) => knownFriends.add(f));
+  }
+
+  function renderSummary() {
+    const { stats, total } = computeBalances();
+    const count = state.friends.length;
+    $("totalText").textContent = fmt(total);
+    $("perHeadText").textContent = fmt(count ? total / count : 0);
+
+    const ind = $("individualSummaryBox"), set = $("settlementBox");
+    if (!count || !state.expenses.length) {
+      ind.innerHTML = '<div class="empty">Kharcho add karso eTle hishab ahiya dekhashe.</div>';
+      set.innerHTML = "";
+      lastSummaryText = "";
+      return;
+    }
+
+    const rows = state.friends.map((f) => {
+      const s = stats[f];
+      const bal = round2(s.paid - s.share);
+      const cls = bal > 0.01 ? "pos" : bal < -0.01 ? "neg" : "";
+      const label = bal > 0.01 ? "+" + fmt(bal) : bal < -0.01 ? "-" + fmt(-bal) : fmt(0);
+      return `<tr><td>${esc(f)}</td><td class="n">${fmt(s.paid)}</td><td class="n">${fmt(s.share)}</td><td class="n ${cls}">${label}</td></tr>`;
+    }).join("");
+
+    ind.innerHTML = `
+      <div class="sub-heading">Dareka no hishab</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Naam</th><th class="n">Aapya</th><th class="n">Share</th><th class="n">Baki</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+
+    const settlements = computeSettlements(stats);
+    set.innerHTML = '<div class="sub-heading">Kone kone paisa aapva</div>' +
+      (settlements.length
+        ? settlements.map((s) =>
+            `<div class="settle"><span><strong>${esc(s.from)}</strong> → <strong>${esc(s.to)}</strong></span><span class="amt">${fmt(s.amt)}</span></div>`
+          ).join("")
+        : '<div class="settle"><span>Badho hishab barabar che 🎉</span></div>');
+
+    let text = "*Tour Kharcha Hishab*\n";
+    text += `Total: ${fmt(total)}\nAvg / Person: ${fmt(total / count)}\n\n*Dareka no hishab:*\n`;
+    state.friends.forEach((f) => {
+      const s = stats[f];
+      text += `• ${f}: Aapya ${fmt(s.paid)}, Share ${fmt(s.share)}\n`;
+    });
+    text += "\n*Settlement:*\n";
+    text += settlements.length
+      ? settlements.map((s) => `• ${s.from} → ${s.to}: ${fmt(s.amt)}`).join("\n")
+      : "Badho hishab barabar che 🎉";
+    lastSummaryText = text;
+  }
+
+  function renderExpenses() {
+    const box = $("expenseBox");
+    if (!state.expenses.length) {
+      box.innerHTML = '<div class="empty">Haju koi kharcho add nathi karyo.</div>';
+      return;
+    }
+    box.innerHTML = [...state.expenses].reverse().map((e) => {
+      const all = state.friends.length && e.splitAmong.length === state.friends.length;
+      const splitTxt = all ? "Badha vache" : e.splitAmong.join(", ");
+      return `
+        <div class="exp-item">
+          <div class="exp-meta">
+            <strong>${esc(e.desc)}</strong>
+            <small>${esc(e.payer)} e aapya • Split: ${esc(splitTxt)}</small>
+            <small>${esc(e.date)}</small>
+          </div>
+          <div class="exp-right">
+            <span class="exp-amt">${fmt(e.amount)}</span>
+            <button type="button" class="btn-mini btn-edit owner-only" data-edit="${esc(e.id)}">Edit</button>
+            <button type="button" class="btn-mini btn-del owner-only" data-del="${esc(e.id)}">Del</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function render() { renderFriends(); renderSummary(); renderExpenses(); }
+
+  function shareWhatsApp() {
+    if (!lastSummaryText) return alert("Pehla friends ane kharcho add karo.");
+    window.open("https://wa.me/?text=" + encodeURIComponent(lastSummaryText), "_blank");
+  }
+
+  function toggleAllSplit() {
+    const boxes = document.querySelectorAll('input[name="splitFriend"]');
+    const allChecked = Array.from(boxes).every((b) => b.checked);
+    boxes.forEach((b) => (b.checked = !allChecked));
+  }
+
+  /* ---------- Events ---------- */
+  $("addFriendBtn").addEventListener("click", addFriend);
+  $("friendInput").addEventListener("keydown", (e) => { if (e.key === "Enter") addFriend(); });
+  $("addExpenseBtn").addEventListener("click", saveExpense);
+  $("cancelEditBtn").addEventListener("click", cancelEdit);
+  $("toggleAllSplitBtn").addEventListener("click", toggleAllSplit);
+  $("shareWaBtn").addEventListener("click", shareWhatsApp);
+  $("resetBtn").addEventListener("click", resetAll);
+  $("toggleModeBtn").addEventListener("click", toggleViewMode);
+  $("manualSaveBtn").addEventListener("click", () => saveState(true));
+  $("exportBackupBtn").addEventListener("click", exportBackup);
+  $("importBackupBtn").addEventListener("click", () => $("importFileInput").click());
+  $("importFileInput").addEventListener("change", (e) => { importBackup(e.target.files[0]); e.target.value = ""; });
+
+  $("friendTags").addEventListener("click", (e) => {
+    const name = e.target.getAttribute("data-remove");
+    if (name) removeFriend(name);
+  });
+  $("expenseBox").addEventListener("click", (e) => {
+    const editId = e.target.getAttribute("data-edit");
+    const delId = e.target.getAttribute("data-del");
+    if (editId) startEdit(editId);
+    if (delId && confirm("Aa kharcho delete karvo che?")) deleteExpense(delId);
+  });
+
+  /* ---------- Init ---------- */
+  applyViewMode();
+  render();
+})();
+</script>
+</body>
+</html>
